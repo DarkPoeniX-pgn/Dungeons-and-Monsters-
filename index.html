@@ -1,1 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Dungeon Crawler</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏰 Dungeon Crawler</h1>
+      <p>Erkunde den Dungeon, sammle Schätze und überlebe!</p>
+    </header>
 
+    <div class="game-area">
+      <canvas id="gameCanvas" width="800" height="600"></canvas>
+      
+      <div class="ui">
+        <div class="panel">
+          <h2>Status</h2>
+          <div class="hp-container">
+            <div class="hp-label">Leben</div>
+            <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
+            <div id="hpText">100 / 100</div>
+          </div>
+          <div class="stat">Angriff: <span id="attack">10</span></div>
+          <div class="stat">Level: <span id="level">1</span></div>
+          <div class="stat">Gold: <span id="gold">0</span></div>
+        </div>
+
+        <div class="panel">
+          <h2>Inventar</h2>
+          <ul id="inventory">
+            <li>Leer</li>
+          </ul>
+        </div>
+
+        <div class="panel log-panel">
+          <h2>Nachrichten</h2>
+          <div id="log"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <p><strong>Steuerung:</strong> Pfeiltasten oder WASD zum Bewegen • H = Heiltrank • Leertaste = Runde warten</p>
+      <button id="newGame">Neues Spiel</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
