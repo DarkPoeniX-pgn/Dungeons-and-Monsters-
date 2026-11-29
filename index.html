@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dungeon Crawler</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,7 +25,6 @@
             <div id="hpText">100 / 100</div>
           </div>
           <div class="stat">Angriff: <span id="attack">10</span></div>
-          <div class="stat">Level: <span id="level">1</span></div>
           <div class="stat">Gold: <span id="gold">0</span></div>
         </div>
 
@@ -42,8 +42,21 @@
       </div>
     </div>
 
+    <!-- Handy-Steuerung -->
+    <div class="mobile-controls">
+      <div class="dpad">
+        <button id="btnUp" class="ctrl-btn">▲</button>
+        <div class="middle-row">
+          <button id="btnLeft" class="ctrl-btn">◀</button>
+          <button id="btnPotion" class="ctrl-btn potion">🧪</button>
+          <button id="btnRight" class="ctrl-btn">▶</button>
+        </div>
+        <button id="btnDown" class="ctrl-btn">▼</button>
+      </div>
+    </div>
+
     <div class="controls">
-      <p><strong>Steuerung:</strong> Pfeiltasten oder WASD zum Bewegen • H = Heiltrank • Leertaste = Runde warten</p>
+      <p><strong>Steuerung:</strong> Pfeiltasten / WASD oder die Buttons • 🧪 = Heiltrank</p>
       <button id="newGame">Neues Spiel</button>
     </div>
   </div>
