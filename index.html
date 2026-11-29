@@ -7,41 +7,31 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="rotateMessage">
-    <div>
-      <div style="font-size:4rem;">📱</div>
-      <h2>Bitte Handy quer drehen</h2>
-    </div>
-  </div>
+  <div id="rotateMessage">Bitte Handy quer drehen 📱</div>
 
   <div class="container">
-    <div class="map-container">
-      <div id="map"></div>
-    </div>
+    <div id="map"></div>
 
-    <div class="side-ui">
+    <div class="ui">
       <div class="panel">
-        <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
+        <div class="hp-bar"><div id="hpFill"></div></div>
         <div id="hpText">100 / 100</div>
-        <div class="stats">
-          <span>Angriff: <b id="attack">10</b></span>
-          <span>Gold: <b id="gold">0</b></span>
-        </div>
+        <div>Angriff: <b id="attack">10</b></div>
+        <div>Gold: <b id="gold">0</b></div>
       </div>
-      <div class="panel log" id="log"></div>
-      <div class="dpad">
-        <button id="btnUp">▲</button>
-        <div class="row">
-          <button id="btnLeft">◀</button>
-          <button id="btnPotion">🧪</button>
-          <button id="btnRight">▶</button>
-        </div>
-        <button id="btnDown">▼</button>
+      <div class="panel" id="log">Bereit...</div>
+      <div class="buttons">
+        <button id="up">▲</button><br>
+        <button id="left">◀</button>
+        <button id="potion">🧪</button>
+        <button id="right">▶</button><br>
+        <button id="down">▼</button>
       </div>
-      <button id="newGame">Neues Spiel</button>
+      <button id="new">Neues Spiel</button>
     </div>
   </div>
 
   <script src="game.js"></script>
 </body>
 </html>
+
