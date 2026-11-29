@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Dungeon Crawler</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -10,35 +10,26 @@
   <div class="container">
     <header>
       <h1>🏰 Dungeon Crawler</h1>
-      <p>Erkunde den Dungeon, sammle Schätze und überlebe!</p>
     </header>
 
-    <div class="game-area">
-      <canvas id="gameCanvas" width="800" height="600"></canvas>
-      
-      <div class="ui">
-        <div class="panel">
-          <h2>Status</h2>
-          <div class="hp-container">
-            <div class="hp-label">Leben</div>
-            <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
-            <div id="hpText">100 / 100</div>
-          </div>
-          <div class="stat">Angriff: <span id="attack">10</span></div>
-          <div class="stat">Gold: <span id="gold">0</span></div>
-        </div>
+    <div class="game-wrapper">
+      <canvas id="gameCanvas" width="640" height="480"></canvas>
+    </div>
 
-        <div class="panel">
-          <h2>Inventar</h2>
-          <ul id="inventory">
-            <li>Leer</li>
-          </ul>
+    <div class="ui">
+      <div class="panel status-panel">
+        <div class="hp-container">
+          <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
+          <div id="hpText">100 / 100</div>
         </div>
+        <div class="stats-row">
+          <span>Angriff: <strong id="attack">10</strong></span>
+          <span>Gold: <strong id="gold">0</strong></span>
+        </div>
+      </div>
 
-        <div class="panel log-panel">
-          <h2>Nachrichten</h2>
-          <div id="log"></div>
-        </div>
+      <div class="panel">
+        <div id="log"></div>
       </div>
     </div>
 
@@ -55,8 +46,7 @@
       </div>
     </div>
 
-    <div class="controls">
-      <p><strong>Steuerung:</strong> Pfeiltasten / WASD oder die Buttons • 🧪 = Heiltrank</p>
+    <div class="bottom-bar">
       <button id="newGame">Neues Spiel</button>
     </div>
   </div>
