@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -9,15 +9,14 @@
 <body>
   <div id="rotateMessage">
     <div>
-      <div class="rotate-icon">📱</div>
-      <h2>Bitte drehe dein Handy quer</h2>
-      <p>Das Spiel ist für Querformat gemacht</p>
+      <div style="font-size:4rem;">📱</div>
+      <h2>Bitte Handy quer drehen</h2>
     </div>
   </div>
 
   <div class="container">
-    <div class="game-wrapper">
-      <canvas id="gameCanvas"></canvas>
+    <div class="map-container">
+      <div id="map"></div>
     </div>
 
     <div class="side-ui">
@@ -25,27 +24,21 @@
         <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
         <div id="hpText">100 / 100</div>
         <div class="stats">
-          <span>Angriff: <strong id="attack">10</strong></span>
-          <span>Gold: <strong id="gold">0</strong></span>
+          <span>Angriff: <b id="attack">10</b></span>
+          <span>Gold: <b id="gold">0</b></span>
         </div>
       </div>
-
-      <div class="panel log-panel">
-        <div id="log"></div>
-      </div>
-
-      <div class="controls">
-        <div class="dpad">
-          <button id="btnUp" class="ctrl-btn">▲</button>
-          <div class="middle-row">
-            <button id="btnLeft" class="ctrl-btn">◀</button>
-            <button id="btnPotion" class="ctrl-btn potion">🧪</button>
-            <button id="btnRight" class="ctrl-btn">▶</button>
-          </div>
-          <button id="btnDown" class="ctrl-btn">▼</button>
+      <div class="panel log" id="log"></div>
+      <div class="dpad">
+        <button id="btnUp">▲</button>
+        <div class="row">
+          <button id="btnLeft">◀</button>
+          <button id="btnPotion">🧪</button>
+          <button id="btnRight">▶</button>
         </div>
-        <button id="newGame">Neues Spiel</button>
+        <button id="btnDown">▼</button>
       </div>
+      <button id="newGame">Neues Spiel</button>
     </div>
   </div>
 
