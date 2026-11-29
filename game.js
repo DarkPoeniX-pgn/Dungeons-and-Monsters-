@@ -1,8 +1,8 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-const TILE_SIZE = 32;
-const MAP_WIDTH = 25;
+const TILE_SIZE = 28;
+const MAP_WIDTH = 28;
 const MAP_HEIGHT = 18;
 
 let map = [];
@@ -15,38 +15,36 @@ const TILES = { WALL: 0, FLOOR: 1 };
 
 function log(msg) {
   messages.unshift(msg);
-  if (messages.length > 8) messages.pop();
+  if (messages.length > 6) messages.pop();
   updateLog();
 }
 
 function updateLog() {
   const logEl = document.getElementById('log');
-  logEl.innerHTML = messages.map(m => `<div>${m}</div>`).join('');
+  if (logEl) logEl.innerHTML = messages.map(m => `<div>${m}</div>`).join('');
 }
 
 function updateUI() {
   const hpPercent = Math.max(0, (player.hp / player.maxHp) * 100);
-  document.getElementById('hpFill').style.width = hpPercent + '%';
-  document.getElementById('hpText').textContent = `${Math.max(0, player.hp)} / ${player.maxHp}`;
-  document.getElementById('attack').textContent = player.attack;
-  document.getElementById('gold').textContent = player.gold;
+  const hpFill = document.getElementById('hpFill');
+  const hpText = document.getElementById('hpText');
+  if (hpFill) hpFill.style.width = hpPercent + '%';
+  if (hpText) hpText.textContent = `${Math.max(0, player.hp)} / ${player.maxHp}`;
 
-  const invEl = document.getElementById('inventory');
-  if (player.inventory.length === 0) {
-    invEl.innerHTML = '<li>Leer</li>';
-  } else {
-    invEl.innerHTML = player.inventory.map(item => `<li>${item}</li>`).join('');
-  }
+  const attackEl = document.getElementById('attack');
+  const goldEl = document.getElementById('gold');
+  if (attackEl) attackEl.textContent = player.attack;
+  if (goldEl) goldEl.textContent = player.gold;
 }
 
 function generateDungeon() {
   map = Array.from({ length: MAP_HEIGHT }, () => Array(MAP_WIDTH).fill(TILES.WALL));
   const rooms = [];
-  const numRooms = 6 + Math.floor(Math.random() * 4);
+  const numRooms = 7 + Math.floor(Math.random() * 3);
 
   for (let i = 0; i < numRooms; i++) {
     const w = 4 + Math.floor(Math.random() * 5);
-    const h = 4 + Math.floor(Math.random() * 4);
+    const h = 3 + Math.floor(Math.random() * 4);
     const x = 1 + Math.floor(Math.random() * (MAP_WIDTH - w - 2));
     const y = 1 + Math.floor(Math.random() * (MAP_HEIGHT - h - 2));
 
@@ -67,10 +65,10 @@ function generateDungeon() {
     const y2 = curr.y + Math.floor(curr.h / 2);
 
     for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-      if (map[y1][x] === TILES.WALL) map[y1][x] = TILES.FLOOR;
+      if (y1 >= 0 && y1 < MAP_HEIGHT && map[y1][x] === TILES.WALL) map[y1][x] = TILES.FLOOR;
     }
     for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
-      if (map[y][x2] === TILES.WALL) map[y][x2] = TILES.FLOOR;
+      if (x2 >= 0 && x2 < MAP_WIDTH && map[y][x2] === TILES.WALL) map[y][x2] = TILES.FLOOR;
     }
   }
 
@@ -83,19 +81,19 @@ function generateDungeon() {
 
   for (let i = 1; i < rooms.length; i++) {
     const room = rooms[i];
-    if (Math.random() < 0.7) {
-      const mx = room.x + 1 + Math.floor(Math.random() * (room.w - 2));
-      const my = room.y + 1 + Math.floor(Math.random() * (room.h - 2));
+    if (Math.random() < 0.65) {
+      const mx = room.x + 1 + Math.floor(Math.random() * Math.max(1, room.w - 2));
+      const my = room.y + 1 + Math.floor(Math.random() * Math.max(1, room.h - 2));
       monsters.push({
         x: mx, y: my,
-        hp: 20 + Math.floor(Math.random() * 20),
-        attack: 5 + Math.floor(Math.random() * 6),
+        hp: 18 + Math.floor(Math.random() * 18),
+        attack: 4 + Math.floor(Math.random() * 5),
         type: Math.random() < 0.5 ? 'goblin' : 'skeleton'
       });
     }
-    if (Math.random() < 0.6) {
-      const ix = room.x + 1 + Math.floor(Math.random() * (room.w - 2));
-      const iy = room.y + 1 + Math.floor(Math.random() * (room.h - 2));
+    if (Math.random() < 0.55) {
+      const ix = room.x + 1 + Math.floor(Math.random() * Math.max(1, room.w - 2));
+      const iy = room.y + 1 + Math.floor(Math.random() * Math.max(1, room.h - 2));
       const types = ['potion', 'gold', 'sword'];
       items.push({ x: ix, y: iy, type: types[Math.floor(Math.random() * types.length)] });
     }
@@ -106,7 +104,7 @@ function generateDungeon() {
   player.inventory = [];
   messages = [];
   log('Du betrittst den dunklen Dungeon...');
-  log('Finde den Schatz und überlebe!');
+  log('Überlebe und sammle Schätze!');
   updateUI();
 }
 
@@ -124,21 +122,21 @@ function getItemAt(x, y) {
 }
 
 function attackMonster(monster) {
-  const damage = player.attack + Math.floor(Math.random() * 5);
+  const damage = player.attack + Math.floor(Math.random() * 4);
   monster.hp -= damage;
-  log(`Du triffst das Monster für ${damage} Schaden!`);
+  log(`Du triffst für ${damage} Schaden!`);
 
   if (monster.hp <= 0) {
-    log('Das Monster wurde besiegt!');
-    player.gold += 5 + Math.floor(Math.random() * 10);
+    log('Monster besiegt!');
+    player.gold += 6 + Math.floor(Math.random() * 8);
     monsters = monsters.filter(m => m !== monster);
   } else {
     const mdmg = monster.attack + Math.floor(Math.random() * 3);
     player.hp -= mdmg;
-    log(`Das Monster trifft dich für ${mdmg} Schaden!`);
+    log(`Monster trifft dich (${mdmg})`);
     if (player.hp <= 0) {
       player.hp = 0;
-      log('Du wurdest besiegt... Spiel vorbei.');
+      log('Du wurdest besiegt...');
     }
   }
   updateUI();
@@ -147,15 +145,14 @@ function attackMonster(monster) {
 function pickupItem(item) {
   if (item.type === 'potion') {
     player.inventory.push('Heiltrank');
-    log('Du findest einen Heiltrank.');
+    log('Heiltrank gefunden!');
   } else if (item.type === 'gold') {
-    const amount = 10 + Math.floor(Math.random() * 20);
+    const amount = 8 + Math.floor(Math.random() * 15);
     player.gold += amount;
-    log(`Du findest ${amount} Gold!`);
+    log(`${amount} Gold gefunden!`);
   } else if (item.type === 'sword') {
-    player.attack += 5;
-    player.inventory.push('Schwert +5');
-    log('Du findest ein besseres Schwert! Angriff +5');
+    player.attack += 4;
+    log('Besseres Schwert! +4 Angriff');
   }
   items = items.filter(it => it !== item);
   updateUI();
@@ -165,11 +162,12 @@ function usePotion() {
   const idx = player.inventory.indexOf('Heiltrank');
   if (idx !== -1 && player.hp < player.maxHp) {
     player.inventory.splice(idx, 1);
-    player.hp = Math.min(player.maxHp, player.hp + 40);
-    log('Du trinkst einen Heiltrank und heilst dich.');
+    player.hp = Math.min(player.maxHp, player.hp + 35);
+    log('Heiltrank benutzt!');
     updateUI();
     return true;
   }
+  log('Kein Heiltrank oder schon volles Leben.');
   return false;
 }
 
@@ -194,11 +192,10 @@ function movePlayer(dx, dy) {
   player.x = nx;
   player.y = ny;
 
-  // Monster bewegen
+  // Monster AI
   monsters.forEach(m => {
     if (m.hp <= 0) return;
-    const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-    if (Math.random() < 0.45) {
+    if (Math.random() < 0.5) {
       const dxm = Math.sign(player.x - m.x);
       const dym = Math.sign(player.y - m.y);
       if (dxm !== 0 && isWalkable(m.x + dxm, m.y) && !getMonsterAt(m.x + dxm, m.y)) {
@@ -206,18 +203,12 @@ function movePlayer(dx, dy) {
       } else if (dym !== 0 && isWalkable(m.x, m.y + dym) && !getMonsterAt(m.x, m.y + dym)) {
         m.y += dym;
       }
-    } else {
-      const [ddx, ddy] = dirs[Math.floor(Math.random() * dirs.length)];
-      if (isWalkable(m.x + ddx, m.y + ddy) && !getMonsterAt(m.x + ddx, m.y + ddy)) {
-        m.x += ddx;
-        m.y += ddy;
-      }
     }
 
     if (Math.abs(m.x - player.x) + Math.abs(m.y - player.y) === 1) {
-      const mdmg = m.attack + Math.floor(Math.random() * 3);
+      const mdmg = m.attack + Math.floor(Math.random() * 2);
       player.hp -= mdmg;
-      log(`Ein Monster greift dich an! (${mdmg} Schaden)`);
+      log(`Monster greift an! (${mdmg})`);
       if (player.hp <= 0) {
         player.hp = 0;
         log('Du wurdest besiegt...');
@@ -232,8 +223,14 @@ function movePlayer(dx, dy) {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const camX = Math.max(0, Math.min(player.x * TILE_SIZE - canvas.width / 2 + TILE_SIZE / 2, MAP_WIDTH * TILE_SIZE - canvas.width));
-  const camY = Math.max(0, Math.min(player.y * TILE_SIZE - canvas.height / 2 + TILE_SIZE / 2, MAP_HEIGHT * TILE_SIZE - canvas.height));
+  const camX = Math.max(0, Math.min(
+    player.x * TILE_SIZE - canvas.width / 2 + TILE_SIZE / 2,
+    MAP_WIDTH * TILE_SIZE - canvas.width
+  ));
+  const camY = Math.max(0, Math.min(
+    player.y * TILE_SIZE - canvas.height / 2 + TILE_SIZE / 2,
+    MAP_HEIGHT * TILE_SIZE - canvas.height
+  ));
 
   for (let y = 0; y < MAP_HEIGHT; y++) {
     for (let x = 0; x < MAP_WIDTH; x++) {
@@ -245,45 +242,41 @@ function draw() {
         ctx.fillStyle = '#2c2c44';
         ctx.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
         ctx.strokeStyle = '#1a1a2e';
-        ctx.strokeRect(sx, sy, TILE_SIZE, TILE_SIZE);
+        ctx.strokeRect(sx + 0.5, sy + 0.5, TILE_SIZE - 1, TILE_SIZE - 1);
       } else {
         ctx.fillStyle = '#3a3a55';
         ctx.fillRect(sx, sy, TILE_SIZE, TILE_SIZE);
-        ctx.fillStyle = 'rgba(255,255,255,0.03)';
-        ctx.fillRect(sx + 2, sy + 2, TILE_SIZE - 4, TILE_SIZE - 4);
       }
     }
   }
 
+  // Items
   items.forEach(item => {
-    const sx = item.x * TILE_SIZE - camX + 4;
+    const sx = item.x * TILE_SIZE - camX + 2;
     const sy = item.y * TILE_SIZE - camY + 4;
-    ctx.font = '24px Arial';
-    if (item.type === 'potion') ctx.fillText('🧪', sx, sy + 20);
-    else if (item.type === 'gold') ctx.fillText('💰', sx, sy + 20);
-    else if (item.type === 'sword') ctx.fillText('⚔️', sx, sy + 20);
+    ctx.font = '22px Arial';
+    if (item.type === 'potion') ctx.fillText('🧪', sx, sy + 18);
+    else if (item.type === 'gold') ctx.fillText('💰', sx, sy + 18);
+    else if (item.type === 'sword') ctx.fillText('⚔️', sx, sy + 18);
   });
 
+  // Monster
   monsters.forEach(m => {
     if (m.hp <= 0) return;
-    const sx = m.x * TILE_SIZE - camX + 4;
+    const sx = m.x * TILE_SIZE - camX + 2;
     const sy = m.y * TILE_SIZE - camY + 4;
-    ctx.font = '24px Arial';
-    ctx.fillText(m.type === 'goblin' ? '👺' : '💀', sx, sy + 20);
+    ctx.font = '22px Arial';
+    ctx.fillText(m.type === 'goblin' ? '👺' : '💀', sx, sy + 18);
   });
 
-  const psx = player.x * TILE_SIZE - camX + 4;
+  // Spieler
+  const psx = player.x * TILE_SIZE - camX + 2;
   const psy = player.y * TILE_SIZE - camY + 4;
-  ctx.font = '26px Arial';
-  ctx.fillText('🧙', psx, psy + 22);
-
-  if (player.hp < player.maxHp && player.hp > 0) {
-    ctx.fillStyle = '#e74c3c';
-    ctx.fillRect(psx, psy - 6, 24 * (player.hp / player.maxHp), 4);
-  }
+  ctx.font = '24px Arial';
+  ctx.fillText('🧙', psx, psy + 20);
 }
 
-// Tastatur
+// Steuerung
 document.addEventListener('keydown', (e) => {
   if (player.hp <= 0) return;
   switch (e.key) {
@@ -296,16 +289,13 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Handy-Buttons
-document.getElementById('btnUp').addEventListener('click', () => movePlayer(0, -1));
-document.getElementById('btnDown').addEventListener('click', () => movePlayer(0, 1));
-document.getElementById('btnLeft').addEventListener('click', () => movePlayer(-1, 0));
-document.getElementById('btnRight').addEventListener('click', () => movePlayer(1, 0));
-document.getElementById('btnPotion').addEventListener('click', () => {
-  if (usePotion()) draw();
-});
+document.getElementById('btnUp')?.addEventListener('click', () => movePlayer(0, -1));
+document.getElementById('btnDown')?.addEventListener('click', () => movePlayer(0, 1));
+document.getElementById('btnLeft')?.addEventListener('click', () => movePlayer(-1, 0));
+document.getElementById('btnRight')?.addEventListener('click', () => movePlayer(1, 0));
+document.getElementById('btnPotion')?.addEventListener('click', () => { if (usePotion()) draw(); });
 
-document.getElementById('newGame').addEventListener('click', () => {
+document.getElementById('newGame')?.addEventListener('click', () => {
   generateDungeon();
   draw();
 });
