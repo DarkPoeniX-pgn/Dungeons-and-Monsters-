@@ -7,99 +7,53 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { 
-      background: #111; 
-      color: white; 
-      font-family: system-ui, sans-serif; 
-      height: 100%; 
-      height: 100dvh;
-      overflow: hidden; 
+      background: #111; color: white; font-family: system-ui, sans-serif; 
+      height: 100%; height: 100dvh; overflow: hidden; 
     }
     #rotate { 
-      display: none; 
-      position: fixed; 
-      inset: 0; 
-      background: #111; 
-      z-index: 99; 
-      text-align: center; 
-      padding-top: 35vh; 
-      font-size: 1.3rem; 
+      display: none; position: fixed; inset: 0; background: #111; z-index: 99; 
+      text-align: center; padding-top: 35vh; font-size: 1.3rem; 
     }
     @media (orientation: portrait) { 
       #rotate { display: block; } 
       .game { display: none; } 
     }
-
-    .game { 
-      display: flex; 
-      height: 100%; 
-      width: 100%;
-      padding: 4px; 
-      gap: 6px; 
-    }
-
+    .game { display: flex; height: 100%; width: 100%; padding: 4px; gap: 6px; }
     #map {
-      flex: 1;
-      display: grid;
+      flex: 1; display: grid;
       grid-template-columns: repeat(11, 1fr);
-      grid-template-rows: repeat(7, 1fr);
-      gap: 2px;
-      background: #000;
-      padding: 4px;
-      border-radius: 8px;
-      min-width: 0;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 2px; background: #000; padding: 4px; border-radius: 8px; min-width: 0;
     }
     .tile {
-      background: #4a4a6a;
-      border-radius: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(12px, 3.5vw, 20px);
-      border: 1px solid #555;
+      background: #4a4a6a; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(11px, 3.2vw, 18px); border: 1px solid #555;
     }
     .tile.wall { background: #2a2a3a; }
-
     .ui { 
-      width: 140px; 
-      display: flex; 
-      flex-direction: column; 
-      gap: 6px; 
-      flex-shrink: 0;
-      font-size: 0.8rem;
+      width: 145px; display: flex; flex-direction: column; gap: 5px; 
+      flex-shrink: 0; font-size: 0.78rem; 
     }
-    .panel { 
-      background: #1e1e2e; 
-      padding: 6px; 
-      border-radius: 6px; 
-    }
-    .hp-bar { 
-      height: 14px; 
-      background: #333; 
-      border-radius: 7px; 
-      overflow: hidden; 
-      margin-bottom: 4px; 
-    }
+    .panel { background: #1e1e2e; padding: 6px; border-radius: 6px; }
+    .hp-bar { height: 12px; background: #333; border-radius: 6px; overflow: hidden; margin-bottom: 3px; }
     #hpFill { height: 100%; width: 100%; background: #e74c3c; }
-    #log { font-size: 0.75rem; min-height: 40px; }
-
+    #log { font-size: 0.72rem; min-height: 36px; max-height: 50px; overflow: hidden; }
     .buttons { text-align: center; }
     button {
-      width: 42px; 
-      height: 42px; 
-      margin: 1px; 
-      font-size: 1.1rem;
-      background: #333; 
-      color: white; 
-      border: none; 
-      border-radius: 6px;
+      width: 40px; height: 40px; margin: 1px; font-size: 1rem;
+      background: #333; color: white; border: none; border-radius: 6px;
     }
-    #new { 
-      width: 100%; 
-      height: 36px; 
-      background: #2980b9; 
-      margin-top: 4px; 
-      font-size: 0.85rem;
+    #new { width: 100%; height: 34px; background: #2980b9; margin-top: 3px; font-size: 0.8rem; }
+    #combat {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      z-index: 50; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px;
     }
+    #combat h2 { margin-bottom: 10px; color: #f39c12; }
+    #combat .info { margin: 8px 0; font-size: 1.1rem; }
+    #combat .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 15px; }
+    #combat button { width: auto; padding: 10px 16px; height: auto; font-size: 0.95rem; background: #444; }
   </style>
 </head>
 <body>
@@ -126,31 +80,48 @@
     </div>
   </div>
 
+  <div id="combat">
+    <h2 id="combatTitle">Kampf!</h2>
+    <div class="info" id="combatInfo"></div>
+    <div class="actions">
+      <button id="cAttack">Angreifen</button>
+      <button id="cDefend">Verteidigen</button>
+      <button id="cPotion">Trank</button>
+      <button id="cFlee">Fliehen</button>
+    </div>
+  </div>
+
   <script>
     const mapEl = document.getElementById('map');
-    let player = { x: 8, y: 5, hp: 100, maxHp: 100, attack: 10, gold: 0, inventory: [] };
+    const combatEl = document.getElementById('combat');
+    let player = { x: 6, y: 4, hp: 100, maxHp: 100, attack: 10, gold: 0, inventory: [], defending: false };
     let monsters = [];
     let items = [];
+    let currentMonster = null;
 
     function log(t) { document.getElementById('log').textContent = t; }
     function ui() {
-      document.getElementById('hpFill').style.width = Math.max(0, player.hp) + '%';
-      document.getElementById('hpText').textContent = Math.max(0, player.hp) + ' / 100';
+      document.getElementById('hpFill').style.width = Math.max(0, player.hp / player.maxHp * 100) + '%';
+      document.getElementById('hpText').textContent = Math.max(0, player.hp) + ' / ' + player.maxHp;
       document.getElementById('attack').textContent = player.attack;
       document.getElementById('gold').textContent = player.gold;
     }
 
     function start() {
-      player = { x: 6, y: 4, hp: 100, maxHp: 100, attack: 10, gold: 0, inventory: [] };
+      player = { x: 6, y: 4, hp: 100, maxHp: 100, attack: 10, gold: 0, inventory: [], defending: false };
       monsters = [
-        { x: 10, y: 5, hp: 20, attack: 5, e: '👺' },
-        { x: 4, y: 7, hp: 15, attack: 4, e: '💀' }
+        { x: 10, y: 5, hp: 25, maxHp: 25, attack: 6, e: '👺', name: 'Goblin' },
+        { x: 4, y: 7, hp: 18, maxHp: 18, attack: 5, e: '💀', name: 'Skelett' },
+        { x: 13, y: 3, hp: 30, maxHp: 30, attack: 7, e: '👹', name: 'Ork' }
       ];
       items = [
         { x: 8, y: 3, e: '🧪', t: 'potion' },
         { x: 12, y: 6, e: '💰', t: 'gold' },
-        { x: 3, y: 5, e: '⚔️', t: 'sword' }
+        { x: 3, y: 5, e: '⚔️', t: 'sword' },
+        { x: 9, y: 8, e: '🧪', t: 'potion' }
       ];
+      currentMonster = null;
+      combatEl.style.display = 'none';
       log('Spiel gestartet!');
       ui();
       draw();
@@ -158,10 +129,10 @@
 
     function draw() {
       mapEl.innerHTML = '';
-      for (let y = 0; y < 7; y++) {
+      for (let y = 0; y < 6; y++) {
         for (let x = 0; x < 11; x++) {
           const wx = player.x - 5 + x;
-          const wy = player.y - 3 + y;
+          const wy = player.y - 2 + y;
           const d = document.createElement('div');
           d.className = 'tile';
           if (wx < 1 || wy < 1 || wx > 20 || wy > 12) {
@@ -179,32 +150,113 @@
       }
     }
 
+    function showCombat(mon) {
+      currentMonster = mon;
+      player.defending = false;
+      combatEl.style.display = 'flex';
+      updateCombatInfo();
+    }
+
+    function updateCombatInfo() {
+      if (!currentMonster) return;
+      document.getElementById('combatTitle').textContent = 'Kampf gegen ' + currentMonster.name;
+      document.getElementById('combatInfo').innerHTML = 
+        `Dein Leben: ${Math.max(0, player.hp)}<br>` +
+        `${currentMonster.name}: ${Math.max(0, currentMonster.hp)} / ${currentMonster.maxHp}`;
+    }
+
+    function endCombat(win) {
+      combatEl.style.display = 'none';
+      if (win && currentMonster) {
+        player.gold += 8 + Math.floor(Math.random() * 10);
+        log(currentMonster.name + ' besiegt! Gold erhalten.');
+        monsters = monsters.filter(m => m !== currentMonster);
+      }
+      currentMonster = null;
+      ui();
+      draw();
+    }
+
+    function monsterTurn() {
+      if (!currentMonster || currentMonster.hp <= 0) return;
+      let dmg = currentMonster.attack + Math.floor(Math.random() * 3);
+      if (player.defending) {
+        dmg = Math.floor(dmg / 2);
+        log('Verteidigt! Schaden halbiert.');
+      }
+      player.hp -= dmg;
+      log(currentMonster.name + ' trifft für ' + dmg + '!');
+      player.defending = false;
+      if (player.hp <= 0) {
+        player.hp = 0;
+        log('Du wurdest besiegt...');
+        endCombat(false);
+        return;
+      }
+      updateCombatInfo();
+      ui();
+    }
+
+    document.getElementById('cAttack').onclick = () => {
+      if (!currentMonster) return;
+      const dmg = player.attack + Math.floor(Math.random() * 6);
+      currentMonster.hp -= dmg;
+      log('Du triffst für ' + dmg + '!');
+      if (currentMonster.hp <= 0) {
+        endCombat(true);
+        return;
+      }
+      updateCombatInfo();
+      setTimeout(monsterTurn, 600);
+    };
+
+    document.getElementById('cDefend').onclick = () => {
+      player.defending = true;
+      log('Du verteidigst dich.');
+      setTimeout(monsterTurn, 600);
+    };
+
+    document.getElementById('cPotion').onclick = () => {
+      if (player.inventory.length > 0 && player.hp < player.maxHp) {
+        player.inventory.pop();
+        player.hp = Math.min(player.maxHp, player.hp + 40);
+        log('Trank im Kampf benutzt!');
+        ui();
+        updateCombatInfo();
+        setTimeout(monsterTurn, 600);
+      } else {
+        log('Kein Trank!');
+      }
+    };
+
+    document.getElementById('cFlee').onclick = () => {
+      if (Math.random() < 0.6) {
+        log('Flucht gelungen!');
+        // Spieler ein Feld zurück
+        endCombat(false);
+      } else {
+        log('Flucht gescheitert!');
+        setTimeout(monsterTurn, 600);
+      }
+    };
+
     function move(dx, dy) {
-      if (player.hp <= 0) return;
+      if (player.hp <= 0 || currentMonster) return;
       const nx = player.x + dx;
       const ny = player.y + dy;
       if (nx < 1 || ny < 1 || nx > 20 || ny > 12) return;
 
       const m = monsters.find(m => m.x === nx && m.y === ny && m.hp > 0);
       if (m) {
-        const dmg = player.attack + Math.floor(Math.random() * 4);
-        m.hp -= dmg;
-        log('Treffer! ' + dmg);
-        if (m.hp <= 0) {
-          log('Besiegt! +10 Gold');
-          player.gold += 10;
-        } else {
-          player.hp -= m.attack;
-          if (player.hp <= 0) log('Game Over');
-        }
-        ui(); draw(); return;
+        showCombat(m);
+        return;
       }
 
       const it = items.find(i => i.x === nx && i.y === ny);
       if (it) {
-        if (it.t === 'potion') { player.inventory.push('p'); log('Trank gefunden'); }
-        if (it.t === 'gold') { player.gold += 12; log('+12 Gold'); }
-        if (it.t === 'sword') { player.attack += 5; log('Schwert +5'); }
+        if (it.t === 'potion') { player.inventory.push('p'); log('Heiltrank gefunden'); }
+        if (it.t === 'gold') { player.gold += 15; log('+15 Gold'); }
+        if (it.t === 'sword') { player.attack += 5; log('Schwert +5 Angriff'); }
         items = items.filter(i => i !== it);
         ui();
       }
@@ -213,23 +265,25 @@
       draw();
     }
 
-    function potion() {
-      if (player.inventory.length > 0 && player.hp < 100) {
+    function potionOutside() {
+      if (currentMonster) return;
+      if (player.inventory.length > 0 && player.hp < player.maxHp) {
         player.inventory.pop();
-        player.hp = Math.min(100, player.hp + 35);
+        player.hp = Math.min(player.maxHp, player.hp + 40);
         log('Geheilt!');
-        ui(); draw();
-      } else log('Kein Trank');
+        ui();
+      } else log('Kein Trank oder Leben voll.');
     }
 
     document.getElementById('up').onclick = () => move(0, -1);
     document.getElementById('down').onclick = () => move(0, 1);
     document.getElementById('left').onclick = () => move(-1, 0);
     document.getElementById('right').onclick = () => move(1, 0);
-    document.getElementById('potion').onclick = potion;
+    document.getElementById('potion').onclick = potionOutside;
     document.getElementById('new').onclick = start;
 
     document.addEventListener('keydown', e => {
+      if (currentMonster || player.hp <= 0) return;
       if (e.key === 'ArrowUp' || e.key === 'w') move(0, -1);
       if (e.key === 'ArrowDown' || e.key === 's') move(0, 1);
       if (e.key === 'ArrowLeft' || e.key === 'a') move(-1, 0);
