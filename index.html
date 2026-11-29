@@ -7,47 +7,55 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Aufforderung zum Drehen -->
+  <div id="rotateMessage">
+    <div>
+      <div class="rotate-icon">📱</div>
+      <h2>Bitte drehe dein Handy</h2>
+      <p>Das Spiel funktioniert am besten im Querformat</p>
+    </div>
+  </div>
+
   <div class="container">
     <header>
       <h1>🏰 Dungeon Crawler</h1>
     </header>
 
-    <div class="game-wrapper">
-      <canvas id="gameCanvas" width="640" height="480"></canvas>
-    </div>
-
-    <div class="ui">
-      <div class="panel status-panel">
-        <div class="hp-container">
-          <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
-          <div id="hpText">100 / 100</div>
-        </div>
-        <div class="stats-row">
-          <span>Angriff: <strong id="attack">10</strong></span>
-          <span>Gold: <strong id="gold">0</strong></span>
-        </div>
+    <div class="main-layout">
+      <div class="game-wrapper">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
       </div>
 
-      <div class="panel">
-        <div id="log"></div>
-      </div>
-    </div>
-
-    <!-- Handy-Steuerung -->
-    <div class="mobile-controls">
-      <div class="dpad">
-        <button id="btnUp" class="ctrl-btn">▲</button>
-        <div class="middle-row">
-          <button id="btnLeft" class="ctrl-btn">◀</button>
-          <button id="btnPotion" class="ctrl-btn potion">🧪</button>
-          <button id="btnRight" class="ctrl-btn">▶</button>
+      <div class="side-ui">
+        <div class="panel">
+          <div class="hp-container">
+            <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
+            <div id="hpText">100 / 100</div>
+          </div>
+          <div class="stats">
+            <div>Angriff: <strong id="attack">10</strong></div>
+            <div>Gold: <strong id="gold">0</strong></div>
+          </div>
         </div>
-        <button id="btnDown" class="ctrl-btn">▼</button>
-      </div>
-    </div>
 
-    <div class="bottom-bar">
-      <button id="newGame">Neues Spiel</button>
+        <div class="panel log-panel">
+          <div id="log"></div>
+        </div>
+
+        <div class="mobile-controls">
+          <div class="dpad">
+            <button id="btnUp" class="ctrl-btn">▲</button>
+            <div class="middle-row">
+              <button id="btnLeft" class="ctrl-btn">◀</button>
+              <button id="btnPotion" class="ctrl-btn potion">🧪</button>
+              <button id="btnRight" class="ctrl-btn">▶</button>
+            </div>
+            <button id="btnDown" class="ctrl-btn">▼</button>
+          </div>
+        </div>
+
+        <button id="newGame">Neues Spiel</button>
+      </div>
     </div>
   </div>
 
