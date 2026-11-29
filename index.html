@@ -4,14 +4,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Dungeon Crawler</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #111; color: white; font-family: sans-serif; height: 100vh; overflow: hidden; }
+    #rotate { display: none; position: fixed; inset: 0; background: #111; z-index: 99; text-align: center; padding-top: 40vh; font-size: 1.4rem; }
+    @media (orientation: portrait) { #rotate { display: block; } .game { display: none; } }
+    .game { display: flex; height: 100%; padding: 6px; gap: 8px; }
+    #map {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+      background: #000;
+      padding: 6px;
+      border-radius: 10px;
+    }
+    .tile {
+      background: #4a4a6a;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: 1px solid #666;
+    }
+    .tile.wall { background: #2a2a3a; }
+    .ui { width: 150px; display: flex; flex-direction: column; gap: 8px; }
+    .panel { background: #1e1e2e; padding: 8px; border-radius: 8px; font-size: 0.85rem; }
+    .hp-bar { height: 16px; background: #333; border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+    #hpFill { height: 100%; width: 100%; background: #e74c3c; }
+    button {
+      width: 46px; height: 46px; margin: 2px; font-size: 1.3rem;
+      background: #333; color: white; border: none; border-radius: 8px;
+    }
+    #new { width: 100%; height: 38px; background: #2980b9; margin-top: 6px; }
+    .buttons { text-align: center; }
+  </style>
 </head>
 <body>
-  <div id="rotateMessage">Bitte Handy quer drehen 📱</div>
+  <div id="rotate">Bitte Handy quer drehen 📱</div>
 
-  <div class="container">
+  <div class="game">
     <div id="map"></div>
-
     <div class="ui">
       <div class="panel">
         <div class="hp-bar"><div id="hpFill"></div></div>
@@ -19,7 +54,7 @@
         <div>Angriff: <b id="attack">10</b></div>
         <div>Gold: <b id="gold">0</b></div>
       </div>
-      <div class="panel" id="log">Bereit...</div>
+      <div class="panel" id="log">Lade...</div>
       <div class="buttons">
         <button id="up">▲</button><br>
         <button id="left">◀</button>
@@ -31,7 +66,117 @@
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <script>
+    const mapEl = document.getElementById('map');
+    let player = { x: 8, y: 5, hp: 100, maxHp: 100, attack: 10, gold: 0, inventory: [] };
+    let monsters = [];
+    let items = [];
+
+    function log(t) { document.getElementById('log').textContent = t; }
+    function ui() {
+      document.getElementById('hpFill').style.width = Math.max(0, player.hp) + '%';
+      document.getElementById('hpText').textContent = Math.max(0, player.hp) + ' / 100';
+      document.getElementById('attack').textContent = player.attack;
+      document.getElementById('gold').textContent = player.gold;
+    }
+
+    function start() {
+      player = { x: 6, y: 4, hp: 100, maxHp: 100, attack: 10, gold: 0, inventory: [] };
+      monsters = [
+        { x: 10, y: 5, hp: 20, attack: 5, e: '👺' },
+        { x: 4, y: 7, hp: 15, attack: 4, e: '💀' }
+      ];
+      items = [
+        { x: 8, y: 3, e: '🧪', t: 'potion' },
+        { x: 12, y: 6, e: '💰', t: 'gold' },
+        { x: 3, y: 5, e: '⚔️', t: 'sword' }
+      ];
+      log('Spiel gestartet! Bewege dich.');
+      ui();
+      draw();
+    }
+
+    function draw() {
+      mapEl.innerHTML = '';
+      for (let y = 0; y < 7; y++) {
+        for (let x = 0; x < 11; x++) {
+          const wx = player.x - 5 + x;
+          const wy = player.y - 3 + y;
+          const d = document.createElement('div');
+          d.className = 'tile';
+          if (wx < 1 || wy < 1 || wx > 20 || wy > 12) {
+            d.classList.add('wall');
+          } else if (wx === player.x && wy === player.y) {
+            d.textContent = '🧙';
+          } else {
+            const m = monsters.find(m => m.x === wx && m.y === wy && m.hp > 0);
+            const it = items.find(i => i.x === wx && i.y === wy);
+            if (m) d.textContent = m.e;
+            else if (it) d.textContent = it.e;
+          }
+          mapEl.appendChild(d);
+        }
+      }
+    }
+
+    function move(dx, dy) {
+      if (player.hp <= 0) return;
+      const nx = player.x + dx;
+      const ny = player.y + dy;
+      if (nx < 1 || ny < 1 || nx > 20 || ny > 12) return;
+
+      const m = monsters.find(m => m.x === nx && m.y === ny && m.hp > 0);
+      if (m) {
+        const dmg = player.attack + Math.floor(Math.random() * 4);
+        m.hp -= dmg;
+        log('Treffer! ' + dmg + ' Schaden');
+        if (m.hp <= 0) {
+          log('Monster besiegt! +10 Gold');
+          player.gold += 10;
+        } else {
+          player.hp -= m.attack;
+          if (player.hp <= 0) log('Game Over');
+        }
+        ui(); draw(); return;
+      }
+
+      const it = items.find(i => i.x === nx && i.y === ny);
+      if (it) {
+        if (it.t === 'potion') { player.inventory.push('p'); log('Heiltrank gefunden'); }
+        if (it.t === 'gold') { player.gold += 12; log('+12 Gold'); }
+        if (it.t === 'sword') { player.attack += 5; log('Schwert +5'); }
+        items = items.filter(i => i !== it);
+        ui();
+      }
+      player.x = nx;
+      player.y = ny;
+      draw();
+    }
+
+    function potion() {
+      if (player.inventory.length > 0 && player.hp < 100) {
+        player.inventory.pop();
+        player.hp = Math.min(100, player.hp + 35);
+        log('Geheilt!');
+        ui(); draw();
+      } else log('Kein Trank');
+    }
+
+    document.getElementById('up').onclick = () => move(0, -1);
+    document.getElementById('down').onclick = () => move(0, 1);
+    document.getElementById('left').onclick = () => move(-1, 0);
+    document.getElementById('right').onclick = () => move(1, 0);
+    document.getElementById('potion').onclick = potion;
+    document.getElementById('new').onclick = start;
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w') move(0, -1);
+      if (e.key === 'ArrowDown' || e.key === 's') move(0, 1);
+      if (e.key === 'ArrowLeft' || e.key === 'a') move(-1, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd') move(1, 0);
+    });
+
+    start();
+  </script>
 </body>
 </html>
-
